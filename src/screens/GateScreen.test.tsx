@@ -11,7 +11,7 @@ function setup(overrides: Partial<Parameters<typeof GateScreen>[0]> = {}) {
   const user = userEvent.setup()
   render(
     <GateScreen
-      codeWord="ЁЛКА"
+      accept={['ЁЛКА']}
       hints={HINTS}
       wrong={WRONG}
       giveUpAfter={3}
@@ -86,13 +86,6 @@ describe('GateScreen', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('ввод из одной пунктуации тоже не тратит попытку', async () => {
-    const { onUnlock, user } = setup()
-    await answer(user, '...')
-    expect(onUnlock).not.toHaveBeenCalled()
-    expect(screen.getByText(HINTS[0])).toBeInTheDocument()
-  })
-
   it('отправка клавишей с клавиатуры работает без клика по кнопке', async () => {
     const { onUnlock, user, field } = setup()
     await user.type(field, 'ЁЛКА{Enter}')
@@ -103,5 +96,37 @@ describe('GateScreen', () => {
     const { user, field } = setup()
     await answer(user, 'сосна')
     expect(field).toHaveValue('')
+  })
+
+  it('после неверной попытки фокус возвращается в поле', async () => {
+    // На айфоне иначе уезжает клавиатура и каждая новая попытка стоит
+    // лишнего тапа по полю.
+    const { user, field } = setup()
+    await answer(user, 'сосна')
+    expect(field).toHaveFocus()
+  })
+
+  it('принимает слитное кодовое слово, написанное через пробел', async () => {
+    const { onUnlock, user } = setup({ accept: ['НОВЫЙГОД'] })
+    await answer(user, 'новый год')
+    expect(onUnlock).toHaveBeenCalledTimes(1)
+  })
+
+  it('последняя подсказка показывается ровно тогда, когда гейт сдаётся', async () => {
+    const { onUnlock, user } = setup({
+      hints: ['первая', 'вторая', 'сдаюсь, введи что угодно'],
+      giveUpAfter: 2,
+    })
+    await answer(user, 'мимо')
+    await answer(user, 'снова мимо')
+    expect(screen.getByText('сдаюсь, введи что угодно')).toBeInTheDocument()
+    await answer(user, 'что угодно')
+    expect(onUnlock).toHaveBeenCalledTimes(1)
+  })
+
+  it('ответ из одной пунктуации тратит попытку и даёт отбивку', async () => {
+    const { user } = setup()
+    await answer(user, '...')
+    expect(screen.getByRole('alert')).toBeInTheDocument()
   })
 })

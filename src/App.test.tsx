@@ -103,6 +103,15 @@ describe('App', () => {
     expect(screen.getByText(quiz.finale.title)).toBeInTheDocument()
   })
 
+  it('убирает ?reset из адреса, чтобы рефреш не стирал прогресс', () => {
+    // README советует открывать ?reset перед вручением. Если параметр
+    // останется в адресе, случайный pull-to-refresh посреди квеста
+    // отбросит Вику на экран входа.
+    window.history.replaceState({}, '', '/?reset')
+    render(<App />)
+    expect(window.location.search).toBe('')
+  })
+
   it('с ?reset в адресе начинает заново, несмотря на прогресс', () => {
     writeProgress({ unlocked: true, questionIndex: 3 })
     window.history.replaceState({}, '', '/?reset')

@@ -163,7 +163,10 @@ body {
   border: 1px solid var(--card-line);
   border-radius: var(--radius);
   background: var(--card-bg);
-  /* Единственный backdrop-filter на экран — на iPhone он недёшев. */
+  /* Единственный backdrop-filter на экран — на iPhone он недёшев.
+     Префикс обязателен: без него на iOS 17 и ниже размытия не будет,
+     и текст поедет по снегу. Автопрефиксера в проекте нет. */
+  -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   box-shadow:
     0 30px 70px rgba(0, 0, 0, 0.45),

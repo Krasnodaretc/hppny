@@ -140,6 +140,36 @@ describe('QuizScreen — вопрос со свободным вводом', () 
     expect(field()).toHaveValue('')
   })
 
+  it('после неправильного ответа фокус возвращается в поле', () => {
+    setup(inputQuestion)
+    answer('четыре')
+    expect(field()).toHaveFocus()
+  })
+
+  it('ответ из одних эмодзи засчитывается у непроваливаемого вопроса', () => {
+    const { onSolved } = setup(anyInputQuestion)
+    answer('❤️🏝')
+    waitOutPause()
+    expect(onSolved).toHaveBeenCalledTimes(1)
+  })
+
+  it('ответ из одной пунктуации даёт отбивку, а не тишину', () => {
+    setup(inputQuestion)
+    answer('...')
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('повторная одинаковая отбивка пересоздаёт сообщение', () => {
+    // Иначе второй промах выглядит так, будто ничего не произошло:
+    // узел тот же, анимация не переигрывается, скринридер молчит.
+    const single: InputQuestion = { ...inputQuestion, wrong: ['единственная'] }
+    setup(single)
+    answer('мимо')
+    const first = screen.getByRole('alert')
+    answer('снова мимо')
+    expect(screen.getByRole('alert')).not.toBe(first)
+  })
+
   it('пустой ответ не засчитывается', () => {
     const { onSolved } = setup(inputQuestion)
     answer('')

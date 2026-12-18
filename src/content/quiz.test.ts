@@ -14,6 +14,19 @@ describe('quiz.json', () => {
     expect(quiz.questions).toHaveLength(6)
   })
 
+  it('у каждого вопроса тип из числа известных', () => {
+    for (const question of quiz.questions) {
+      expect(['input', 'choice'], `${question.id}: тип`).toContain(question.type)
+    }
+  })
+
+  it('у каждого choice-вопроса options — непустой массив', () => {
+    for (const question of quiz.questions) {
+      if (question.type !== 'choice') continue
+      expect(Array.isArray(question.options), `${question.id}: options`).toBe(true)
+    }
+  })
+
   it('не имеет повторяющихся id вопросов', () => {
     const ids = quiz.questions.map((q) => q.id)
     expect(new Set(ids).size).toBe(ids.length)
@@ -91,6 +104,12 @@ describe('quiz.json', () => {
     expect(quiz.codeWordHints.length).toBeGreaterThan(0)
     expect(quiz.codeWordWrong.length).toBeGreaterThan(0)
     expect(quiz.codeWordGiveUpAfter).toBeGreaterThan(0)
+  })
+
+  it('последняя подсказка появляется ровно тогда, когда гейт сдаётся', () => {
+    // Иначе подсказка пообещает «введи что угодно» раньше, чем это станет
+    // правдой, и сайт соврёт в самый неподходящий момент.
+    expect(quiz.codeWordGiveUpAfter).toBe(quiz.codeWordHints.length - 1)
   })
 
   it('финал заполнен целиком, включая раскрытие по кнопке', () => {

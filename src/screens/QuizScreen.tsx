@@ -30,11 +30,13 @@ export function QuizScreen({
   const [value, setValue] = useState('')
   const [message, setMessage] = useState<Message | null>(null)
   const [locked, setLocked] = useState(false)
+  const [attempts, setAttempts] = useState(0)
   const lastWrong = useRef<string | null>(null)
   // Ref, а не состояние: второй тап приходит раньше, чем React перерисует кнопки.
   const solved = useRef(false)
   const timer = useRef<number | null>(null)
   const card = useRef<HTMLElement>(null)
+  const input = useRef<HTMLInputElement>(null)
 
   useEffect(
     () => () => {
@@ -56,8 +58,11 @@ export function QuizScreen({
       lastWrong.current = text
       setMessage({ kind: 'wrong', text })
     }
+    setAttempts(attempts + 1)
     setValue('')
     shake(card.current)
+    // Синхронно: на iOS иначе уедет клавиатура.
+    input.current?.focus()
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -105,6 +110,7 @@ export function QuizScreen({
       {question.type === 'input' ? (
         <form className="quiz__form" onSubmit={handleSubmit}>
           <input
+            ref={input}
             className="field"
             type="text"
             aria-label="Твой ответ"
@@ -137,6 +143,10 @@ export function QuizScreen({
 
       {message !== null && (
         <p
+          // Ключ меняется на каждую попытку: иначе две одинаковые отбивки
+          // подряд не перемонтируют узел, анимация не переиграется и
+          // скринридер промолчит — будто ничего не произошло.
+          key={`${message.kind}-${attempts}`}
           className={`message message--${message.kind}`}
           role={message.kind === 'wrong' ? 'alert' : 'status'}
         >

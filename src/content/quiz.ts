@@ -50,6 +50,8 @@ export type Finale = {
 
 export type Quiz = {
   codeWord: string
+  /** Что ещё принять за кодовое слово. Пробелы внутри не важны. */
+  codeWordAccept?: string[]
   /** Подсказки по порядку: с каждой ошибкой берётся следующая. */
   codeWordHints: string[]
   codeWordWrong: string[]

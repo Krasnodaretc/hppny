@@ -29,7 +29,11 @@ export function App() {
   useLayoutEffect(() => {
     if (resetChecked.current) return
     resetChecked.current = true
-    if (new URLSearchParams(window.location.search).has('reset')) reset()
+    if (!new URLSearchParams(window.location.search).has('reset')) return
+    reset()
+    // Убираем параметр из адреса: иначе случайный рефреш посреди квеста
+    // сбросит прогресс ещё раз, а README советует открывать именно ?reset.
+    window.history.replaceState({}, '', window.location.pathname)
   }, [reset])
 
   const stage = stageOf(progress)
@@ -48,7 +52,7 @@ export function App() {
       <ScreenSwitch screenKey={stage === 'quiz' ? `q${progress.questionIndex}` : stage}>
         {stage === 'gate' && (
           <GateScreen
-            codeWord={quiz.codeWord}
+            accept={[quiz.codeWord, ...(quiz.codeWordAccept ?? [])]}
             hints={quiz.codeWordHints}
             wrong={quiz.codeWordWrong}
             giveUpAfter={quiz.codeWordGiveUpAfter}

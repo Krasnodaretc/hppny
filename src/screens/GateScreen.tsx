@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { isBlank, matchesInput } from '../lib/answers'
+import { isBlank, matchesCodeWord } from '../lib/answers'
 import { pickDifferent } from '../lib/pick'
 import { shake } from '../lib/shake'
 
 export type GateScreenProps = {
-  codeWord: string
+  /** Принимаемые кодовые слова. Пробелы внутри не важны. */
+  accept: string[]
   /** Подсказки по порядку: с каждой ошибкой берётся следующая. */
   hints: string[]
   wrong: string[]
@@ -15,7 +16,7 @@ export type GateScreenProps = {
 }
 
 export function GateScreen({
-  codeWord,
+  accept,
   hints,
   wrong,
   giveUpAfter,
@@ -25,6 +26,7 @@ export function GateScreen({
   const [misses, setMisses] = useState(0)
   const [message, setMessage] = useState<string | null>(null)
   const card = useRef<HTMLElement>(null)
+  const input = useRef<HTMLInputElement>(null)
 
   const hint = hints.length > 0 ? hints[Math.min(misses, hints.length - 1)] : null
   // Довольно мучений: после стольких промахов открываем на любой ответ.
@@ -35,7 +37,7 @@ export function GateScreen({
     // Пустой ответ — это не попытка. Подсказка не двигается.
     if (isBlank(value)) return
 
-    if (forgiving || matchesInput(value, [codeWord])) {
+    if (forgiving || matchesCodeWord(value, accept)) {
       onUnlock()
       return
     }
@@ -44,6 +46,9 @@ export function GateScreen({
     setMessage(pickDifferent(wrong, message))
     setValue('')
     shake(card.current)
+    // Синхронно, иначе на iOS клавиатура уедет и каждая попытка будет
+    // стоить лишнего тапа по полю.
+    input.current?.focus()
   }
 
   return (
@@ -53,6 +58,7 @@ export function GateScreen({
 
       <form className="gate__form" onSubmit={handleSubmit}>
         <input
+          ref={input}
           className="field"
           type="text"
           aria-label="Кодовое слово"
