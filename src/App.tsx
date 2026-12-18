@@ -1,8 +1,69 @@
-function App() {
+import { useLayoutEffect, useRef } from 'react'
+import { ScreenSwitch } from './components/ScreenSwitch'
+import { quiz } from './content/quiz'
+import { burst } from './lib/confetti'
+import type { Progress } from './lib/progress'
+import { useProgress } from './lib/progress'
+import { FinaleScreen } from './screens/FinaleScreen'
+import { GateScreen } from './screens/GateScreen'
+import { QuizScreen } from './screens/QuizScreen'
+
+const QUESTION_COUNT = quiz.questions.length
+
+type Stage = 'gate' | 'quiz' | 'finale'
+
+function stageOf(progress: Progress): Stage {
+  if (!progress.unlocked) return 'gate'
+  if (progress.questionIndex < QUESTION_COUNT) return 'quiz'
+  return 'finale'
+}
+
+export function App() {
+  const { progress, unlock, advance, reset } = useProgress(QUESTION_COUNT)
+  const resetChecked = useRef(false)
+
+  // ?reset в адресе — чтобы прогнать квест заново перед вручением.
+  // useLayoutEffect, а не useEffect: иначе на кадр мелькнёт старый прогресс.
+  useLayoutEffect(() => {
+    if (resetChecked.current) return
+    resetChecked.current = true
+    if (new URLSearchParams(window.location.search).has('reset')) reset()
+  }, [reset])
+
+  const stage = stageOf(progress)
+  const question = quiz.questions[progress.questionIndex]
+
+  function handleSolved() {
+    // На последнем вопросе салют даёт сам финал — двойной залп ни к чему.
+    if (progress.questionIndex + 1 < QUESTION_COUNT) burst('small')
+    advance()
+  }
+
   return (
     <main className="app">
-      <h1>С Новым годом! 🎄</h1>
-      <p>Скоро здесь будет тест.</p>
+      <ScreenSwitch screenKey={stage === 'quiz' ? `q${progress.questionIndex}` : stage}>
+        {stage === 'gate' && (
+          <GateScreen
+            codeWord={quiz.codeWord}
+            hints={quiz.codeWordHints}
+            wrong={quiz.codeWordWrong}
+            giveUpAfter={quiz.codeWordGiveUpAfter}
+            onUnlock={unlock}
+          />
+        )}
+        {stage === 'quiz' && question !== undefined && (
+          // key — чтобы каждый вопрос приходил с чистым состоянием, не полагаясь
+          // на то, что обёртка с анимацией его перемонтирует.
+          <QuizScreen
+            key={question.id}
+            question={question}
+            index={progress.questionIndex}
+            total={QUESTION_COUNT}
+            onSolved={handleSolved}
+          />
+        )}
+        {stage === 'finale' && <FinaleScreen finale={quiz.finale} />}
+      </ScreenSwitch>
     </main>
   )
 }
