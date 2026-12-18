@@ -1,7 +1,7 @@
 :root {
-  --night-deep: #05081a;
-  --night: #0d1430;
-  --night-soft: #17204a;
+  --night-deep: #05030e;
+  --night: #140a2e;
+  --night-soft: #1d1140;
 
   --gold: #ffc65a;
   --gold-bright: #ffe3a8;
@@ -38,19 +38,14 @@ body {
   min-height: 100dvh;
   color: var(--ink);
   background-color: var(--night-deep);
-  /* Тёплое свечение сверху и холодная глубина снизу. */
-  background-image:
-    radial-gradient(
-      120% 80% at 50% -10%,
-      rgba(255, 198, 90, 0.2) 0%,
-      rgba(255, 198, 90, 0) 55%
-    ),
-    radial-gradient(
-      90% 60% at 10% 100%,
-      rgba(70, 110, 220, 0.25) 0%,
-      rgba(70, 110, 220, 0) 60%
-    ),
-    linear-gradient(180deg, var(--night) 0%, var(--night-deep) 100%);
+  /* Только базовая глубина. Всё живое рисует Backdrop поверх. */
+  background-image: linear-gradient(
+    170deg,
+    #1a0f3a 0%,
+    #120a2b 38%,
+    #0a0619 72%,
+    #05030e 100%
+  );
   background-attachment: fixed;
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
@@ -60,9 +55,275 @@ body {
   overflow-x: hidden;
 }
 
-/* ─── Фон: снег и гирлянда ─────────────────────────────────────────── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
 
-.snowfall {
+.backdrop__glow {
+  position: absolute;
+  display: block;
+  width: 78vmax;
+  height: 78vmax;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.backdrop__glow--gold {
+  top: -34vmax;
+  left: 50%;
+  margin-left: -39vmax;
+  background: radial-gradient(
+    circle,
+    rgba(255, 198, 90, 0.4) 0%,
+    rgba(255, 170, 60, 0.14) 36%,
+    rgba(255, 170, 60, 0) 66%
+  );
+  animation: drift-gold 31s ease-in-out infinite alternate;
+}
+
+.backdrop__glow--pine {
+  bottom: -40vmax;
+  left: -26vmax;
+  background: radial-gradient(
+    circle,
+    rgba(46, 196, 166, 0.32) 0%,
+    rgba(32, 150, 128, 0.1) 38%,
+    rgba(32, 150, 128, 0) 68%
+  );
+  animation: drift-pine 44s ease-in-out infinite alternate;
+}
+
+.backdrop__glow--berry {
+  bottom: -34vmax;
+  right: -28vmax;
+  background: radial-gradient(
+    circle,
+    rgba(232, 62, 80, 0.34) 0%,
+    rgba(190, 40, 70, 0.11) 38%,
+    rgba(190, 40, 70, 0) 68%
+  );
+  animation: drift-berry 37s ease-in-out infinite alternate;
+}
+
+.backdrop__glow--frost {
+  top: 18vmax;
+  right: -34vmax;
+  width: 62vmax;
+  height: 62vmax;
+  background: radial-gradient(
+    circle,
+    rgba(122, 162, 255, 0.26) 0%,
+    rgba(90, 120, 230, 0.08) 40%,
+    rgba(90, 120, 230, 0) 70%
+  );
+  animation: drift-frost 52s ease-in-out infinite alternate;
+}
+
+/* Виньетка собирает внимание к карточке и прячет края свечений. */
+.backdrop__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    125% 95% at 50% 38%,
+    rgba(5, 3, 14, 0) 30%,
+    rgba(5, 3, 14, 0.35) 68%,
+    rgba(5, 3, 14, 0.72) 100%
+  );
+}
+
+@keyframes drift-gold {
+  from {
+    transform: translate3d(-6vmax, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(7vmax, 4vmax, 0) scale(1.12);
+  }
+}
+
+@keyframes drift-pine {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(12vmax, -8vmax, 0) scale(1.18);
+  }
+}
+
+@keyframes drift-berry {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(-11vmax, -6vmax, 0) scale(1);
+  }
+}
+
+@keyframes drift-frost {
+  from {
+    transform: translate3d(0, -4vmax, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-9vmax, 9vmax, 0) scale(1.15);
+  }
+}
+
+
+/* ─── Сцена: комната с ёлкой и камином ─────────────────────────────── */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Пол: тёплая полоса внизу, на которой стоит вся сцена. */
+.scene__floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26vh;
+  background: linear-gradient(
+    180deg,
+    rgba(40, 20, 34, 0) 0%,
+    rgba(48, 24, 36, 0.55) 45%,
+    rgba(28, 14, 24, 0.9) 100%
+  );
+}
+
+.scene__tree,
+.scene__fireplace {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
+}
+
+/* На телефоне сцена ниже, чтобы звезда на ёлке не пряталась за карточкой. */
+.scene__tree {
+  left: clamp(-24px, 2vw, 60px);
+  height: clamp(170px, 27vh, 300px);
+}
+
+.scene__fireplace {
+  right: clamp(-26px, 1vw, 54px);
+  height: clamp(150px, 23vh, 260px);
+}
+
+.tree__star {
+  transform-origin: 110px 30px;
+  animation: star-twinkle 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 122, 0.95));
+}
+
+.tree__bauble {
+  animation: bauble-glow 2.8s ease-in-out infinite;
+}
+
+/* Огонь живёт: три языка пламени дышат вразнобой. */
+.fire__flame {
+  transform-origin: 130px 246px;
+}
+
+.fire__flame--back {
+  animation: flame-back 1.9s ease-in-out infinite alternate;
+}
+
+.fire__flame--mid {
+  animation: flame-mid 1.3s ease-in-out infinite alternate;
+}
+
+.fire__flame--core {
+  animation: flame-core 0.9s ease-in-out infinite alternate;
+}
+
+/* Пятно света от камина на полу. */
+.scene__firelight {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(70vw, 620px);
+  height: min(42vh, 380px);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 150, 60, 0.3) 0%,
+    rgba(255, 130, 50, 0.12) 45%,
+    rgba(255, 120, 40, 0) 78%
+  );
+  animation: firelight 3.1s ease-in-out infinite alternate;
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes bauble-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes flame-back {
+  from {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scaleY(1.14) scaleX(0.93);
+    opacity: 1;
+  }
+}
+
+@keyframes flame-mid {
+  from {
+    transform: scaleY(0.94) translateX(-2px);
+  }
+  to {
+    transform: scaleY(1.16) translateX(3px);
+  }
+}
+
+@keyframes flame-core {
+  from {
+    transform: scaleY(0.88);
+    opacity: 0.85;
+  }
+  to {
+    transform: scaleY(1.2);
+    opacity: 1;
+  }
+}
+
+@keyframes firelight {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ─── Снег с клубникой и гирлянда ─────────────────────────────────────────── */
+
+.weather {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -443,13 +704,27 @@ body {
     width: 11px;
     height: 11px;
   }
+
+  /* На десктопе места больше — сцена может развернуться. */
+  .scene__tree {
+    height: clamp(230px, 42vh, 460px);
+  }
+
+  .scene__fireplace {
+    height: clamp(200px, 35vh, 380px);
+  }
 }
 
 /* ─── Меньше движения ──────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   .garland__bulb,
-  .button--gift {
+  .button--gift,
+  .backdrop__glow,
+  .tree__star,
+  .tree__bauble,
+  .fire__flame,
+  .scene__firelight {
     animation: none;
   }
 

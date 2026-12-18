@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
+import { Backdrop } from './components/Backdrop'
 import { Garland } from './components/Garland'
+import { Scene } from './components/Scene'
 import { ScreenSwitch } from './components/ScreenSwitch'
-import { Snowfall } from './components/Snowfall'
+import { Weather } from './components/Weather'
 import { quiz } from './content/quiz'
 import { burst } from './lib/confetti'
 import type { Progress } from './lib/progress'
@@ -47,7 +49,9 @@ export function App() {
 
   return (
     <main className="app">
-      <Snowfall />
+      <Backdrop />
+      <Scene />
+      <Weather />
       <Garland />
       <ScreenSwitch screenKey={stage === 'quiz' ? `q${progress.questionIndex}` : stage}>
         {stage === 'gate' && (
