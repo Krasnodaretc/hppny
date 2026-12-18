@@ -12,9 +12,9 @@ type Flake = {
 }
 
 /** Снежинок — по площади экрана, но в разумных пределах. */
-const MIN_FLAKES = 40
-const MAX_FLAKES = 180
-const AREA_PER_FLAKE = 12_000
+const MIN_FLAKES = 70
+const MAX_FLAKES = 240
+const AREA_PER_FLAKE = 6_000
 
 function flakeCount(width: number, height: number): number {
   const wanted = Math.round((width * height) / AREA_PER_FLAKE)
@@ -22,7 +22,7 @@ function flakeCount(width: number, height: number): number {
 }
 
 function makeFlake(width: number, height: number): Flake {
-  const radius = 0.8 + Math.random() * 2.2
+  const radius = 1 + Math.random() * 2.6
   return {
     x: Math.random() * width,
     y: Math.random() * height,
@@ -31,7 +31,7 @@ function makeFlake(width: number, height: number): Flake {
     speed: 8 + radius * 14,
     drift: 6 + Math.random() * 18,
     phase: Math.random() * Math.PI * 2,
-    alpha: 0.35 + Math.random() * 0.5,
+    alpha: 0.5 + Math.random() * 0.5,
   }
 }
 

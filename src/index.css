@@ -147,6 +147,10 @@ body {
 }
 
 .screen {
+  /* Позиционируем явно: иначе снег, который лежит в fixed-слое, рисуется
+     поверх неспозиционированной карточки. */
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 560px;
 }
@@ -386,6 +390,13 @@ body {
 .progress__dot[data-filled='true'] {
   background: var(--gold);
   box-shadow: 0 0 10px rgba(255, 198, 90, 0.7);
+}
+
+/* Текущий вопрос — не «пройден», но и не «впереди». */
+.progress__dot[data-current='true'] {
+  background: var(--gold-bright);
+  transform: scale(1.4);
+  box-shadow: 0 0 14px rgba(255, 227, 168, 0.9);
 }
 
 .message {

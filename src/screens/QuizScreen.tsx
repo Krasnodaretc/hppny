@@ -90,7 +90,12 @@ export function QuizScreen({
     <section className="card quiz" ref={card}>
       <div className="progress" data-testid="progress" aria-hidden="true">
         {Array.from({ length: total }, (_, dot) => (
-          <span key={dot} className="progress__dot" data-filled={dot <= index} />
+          <span
+            key={dot}
+            className="progress__dot"
+            data-filled={dot < index}
+            data-current={dot === index}
+          />
         ))}
       </div>
 

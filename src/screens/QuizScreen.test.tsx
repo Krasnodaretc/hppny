@@ -253,14 +253,29 @@ describe('QuizScreen — защита от двойного ответа', () =>
 })
 
 describe('QuizScreen — прогресс', () => {
-  it('рисует точку на каждый вопрос и закрашивает пройденные', () => {
+  it('рисует точку на каждый вопрос и закрашивает только пройденные', () => {
     setup(inputQuestion, { index: 3, total: 6 })
-    const dots = screen.getByTestId('progress').children
+    const dots = [...screen.getByTestId('progress').children]
     expect(dots).toHaveLength(6)
-    const filled = [...dots].filter(
-      (dot) => dot.getAttribute('data-filled') === 'true',
+    const filled = dots.filter((dot) => dot.getAttribute('data-filled') === 'true')
+    expect(filled).toHaveLength(3)
+  })
+
+  it('отмечает текущий вопрос отдельно от пройденных', () => {
+    setup(inputQuestion, { index: 3, total: 6 })
+    const dots = [...screen.getByTestId('progress').children]
+    const current = dots.filter(
+      (dot) => dot.getAttribute('data-current') === 'true',
     )
-    expect(filled).toHaveLength(4)
+    expect(current).toHaveLength(1)
+    expect(dots.indexOf(current[0])).toBe(3)
+  })
+
+  it('на последнем вопросе не закрашивает все точки', () => {
+    setup(inputQuestion, { index: 5, total: 6 })
+    const dots = [...screen.getByTestId('progress').children]
+    const filled = dots.filter((dot) => dot.getAttribute('data-filled') === 'true')
+    expect(filled).toHaveLength(5)
   })
 
   it('не показывает числовой счёт', () => {
