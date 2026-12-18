@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { isBlank, matchesInput } from '../lib/answers'
 import { pickDifferent } from '../lib/pick'
+import { shake } from '../lib/shake'
 
 export type GateScreenProps = {
   codeWord: string
@@ -23,6 +24,7 @@ export function GateScreen({
   const [value, setValue] = useState('')
   const [misses, setMisses] = useState(0)
   const [message, setMessage] = useState<string | null>(null)
+  const card = useRef<HTMLElement>(null)
 
   const hint = hints.length > 0 ? hints[Math.min(misses, hints.length - 1)] : null
   // Довольно мучений: после стольких промахов открываем на любой ответ.
@@ -41,10 +43,11 @@ export function GateScreen({
     setMisses(misses + 1)
     setMessage(pickDifferent(wrong, message))
     setValue('')
+    shake(card.current)
   }
 
   return (
-    <section className="card gate">
+    <section className="card gate" ref={card}>
       <h1 className="gate__title">С Новым годом</h1>
       <p className="gate__lead">Скажи кодовое слово, и я тебя пущу.</p>
 

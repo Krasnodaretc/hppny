@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import type { Question } from '../content/quiz'
 import { isBlank, isChoiceCorrect, matchesInput } from '../lib/answers'
 import { pickDifferent } from '../lib/pick'
+import { shake } from '../lib/shake'
 
 /** Сколько держим поздравление на экране, прежде чем уйти к следующему вопросу. */
 export const SUCCESS_PAUSE_MS = 1300
@@ -33,6 +34,7 @@ export function QuizScreen({
   // Ref, а не состояние: второй тап приходит раньше, чем React перерисует кнопки.
   const solved = useRef(false)
   const timer = useRef<number | null>(null)
+  const card = useRef<HTMLElement>(null)
 
   useEffect(
     () => () => {
@@ -55,6 +57,7 @@ export function QuizScreen({
       setMessage({ kind: 'wrong', text })
     }
     setValue('')
+    shake(card.current)
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -84,7 +87,7 @@ export function QuizScreen({
   }
 
   return (
-    <section className="card quiz">
+    <section className="card quiz" ref={card}>
       <div className="progress" data-testid="progress" aria-hidden="true">
         {Array.from({ length: total }, (_, dot) => (
           <span key={dot} className="progress__dot" data-filled={dot <= index} />
