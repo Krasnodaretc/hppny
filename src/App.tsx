@@ -117,6 +117,7 @@ export function App() {
       className="app"
       ref={stageRef}
       data-reaction={reaction ?? undefined}
+      data-stage={stage}
       style={
         {
           '--glow-gold': mood?.gold ?? 1,
