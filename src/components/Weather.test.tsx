@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prefersReducedMotion } from '../lib/reduced-motion'
-import { STRAWBERRY, Weather } from './Weather'
+import { kindFor } from '../lib/weather-mix'
+import { Weather } from './Weather'
 
 vi.mock('../lib/reduced-motion', () => ({ prefersReducedMotion: vi.fn() }))
 
@@ -18,8 +19,12 @@ function stubCanvasContext() {
     beginPath: vi.fn(),
     arc: vi.fn(),
     fill: vi.fn(),
-    fillText: vi.fn(),
     drawImage: vi.fn(),
+    ellipse: vi.fn(),
+    bezierCurveTo: vi.fn(),
+    closePath: vi.fn(),
+    fillRect: vi.fn(),
+    scale: vi.fn(),
     moveTo: vi.fn(),
     lineTo: vi.fn(),
     stroke: vi.fn(),
@@ -29,6 +34,10 @@ function stubCanvasContext() {
     rotate: vi.fn(),
     fillStyle: '',
     strokeStyle: '',
+    shadowColor: '',
+    shadowBlur: 0,
+    shadowOffsetY: 0,
+    lineJoin: '',
     lineWidth: 1,
     lineCap: '',
     globalAlpha: 1,
@@ -127,28 +136,38 @@ describe('Weather', () => {
     expect(context.drawImage).toHaveBeenCalled()
   })
 
-  it('сыплет и клубнику тоже', () => {
+  it('поворачивает крупные частицы, не трогая общие настройки контекста', () => {
     const context = stubCanvasContext()
     runOneFrame()
-    const drawn = context.fillText.mock.calls.map((call) => call[0])
-    expect(drawn).toContain(STRAWBERRY)
+    expect(context.save.mock.calls.length).toBe(context.restore.mock.calls.length)
+    expect(context.rotate).toHaveBeenCalled()
+  })
+})
+
+describe('kindFor — состав снегопада', () => {
+  const sample = Array.from({ length: 220 }, (_, index) => kindFor(index))
+  const count = (kind: string) => sample.filter((item) => item === kind).length
+
+  it('сыплет все три вида', () => {
+    expect(count('berry')).toBeGreaterThan(0)
+    expect(count('crystal')).toBeGreaterThan(0)
+    expect(count('dot')).toBeGreaterThan(0)
   })
 
   it('клубники заметно меньше, чем снега', () => {
     // Клубника — сюрприз, а не град. Если её станет столько же, сколько
     // снежинок, шутка превратится в мусор на экране.
-    const context = stubCanvasContext()
-    runOneFrame()
-    const berries = context.fillText.mock.calls.length
-    const snow = context.arc.mock.calls.length + context.drawImage.mock.calls.length
-    expect(berries).toBeGreaterThan(0)
-    expect(berries * 3).toBeLessThan(snow)
+    expect(count('berry') * 3).toBeLessThan(count('crystal') + count('dot'))
   })
 
-  it('поворачивает клубнику, не трогая общие настройки контекста', () => {
-    const context = stubCanvasContext()
-    runOneFrame()
-    expect(context.save.mock.calls.length).toBe(context.restore.mock.calls.length)
-    expect(context.rotate).toHaveBeenCalled()
+  it('мелкой пыли больше всего', () => {
+    expect(count('dot')).toBeGreaterThan(count('crystal'))
+  })
+
+  it('раскладка не зависит от случайности', () => {
+    expect(kindFor(0)).toBe('berry')
+    expect(kindFor(11)).toBe('berry')
+    expect(kindFor(3)).toBe('crystal')
+    expect(kindFor(1)).toBe('dot')
   })
 })

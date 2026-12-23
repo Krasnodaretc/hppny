@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Backdrop } from './components/Backdrop'
 import { Garland } from './components/Garland'
+import { Grain } from './components/Grain'
 import { Scene } from './components/Scene'
 import { ScreenSwitch } from './components/ScreenSwitch'
 import { Weather } from './components/Weather'
@@ -53,6 +54,7 @@ export function App() {
       <Scene />
       <Weather />
       <Garland />
+      <Grain />
       <ScreenSwitch screenKey={stage === 'quiz' ? `q${progress.questionIndex}` : stage}>
         {stage === 'gate' && (
           <GateScreen

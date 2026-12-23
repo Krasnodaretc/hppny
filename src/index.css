@@ -172,6 +172,24 @@ body {
 }
 
 
+
+/* ─── Зерно поверх всего ───────────────────────────────────────────── */
+
+/*
+ * Тайловый шум, нарисованный прямо в CSS: ни одного загруженного байта.
+ * Без mix-blend-mode намеренно — полноэкранный слой со смешиванием заставил
+ * бы телефон пересчитывать всё, что под ним, на каждый кадр снегопада.
+ */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
 /* ─── Сцена: комната с ёлкой и камином ─────────────────────────────── */
 
 .scene {
