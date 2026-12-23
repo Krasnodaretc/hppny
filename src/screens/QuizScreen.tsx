@@ -15,6 +15,8 @@ export type QuizScreenProps = {
   index: number
   total: number
   onSolved: () => void
+  /** Промах: комната на него отзывается. */
+  onWrong?: () => void
 }
 
 type Message = {
@@ -27,6 +29,7 @@ export function QuizScreen({
   index,
   total,
   onSolved,
+  onWrong,
 }: QuizScreenProps) {
   const [value, setValue] = useState('')
   const [message, setMessage] = useState<Message | null>(null)
@@ -62,6 +65,7 @@ export function QuizScreen({
     setAttempts(attempts + 1)
     setValue('')
     shake(card.current)
+    onWrong?.()
     // Синхронно: на iOS иначе уедет клавиатура.
     input.current?.focus()
   }

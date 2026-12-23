@@ -14,6 +14,8 @@ export type GateScreenProps = {
   /** После стольких промахов пропускаем любой непустой ввод. */
   giveUpAfter: number
   onUnlock: () => void
+  /** Промах: комната на него отзывается. */
+  onWrong?: () => void
 }
 
 export function GateScreen({
@@ -22,6 +24,7 @@ export function GateScreen({
   wrong,
   giveUpAfter,
   onUnlock,
+  onWrong,
 }: GateScreenProps) {
   const [value, setValue] = useState('')
   const [misses, setMisses] = useState(0)
@@ -47,6 +50,7 @@ export function GateScreen({
     setMessage(pickDifferent(wrong, message))
     setValue('')
     shake(card.current)
+    onWrong?.()
     // Синхронно, иначе на iOS клавиатура уедет и каждая попытка будет
     // стоить лишнего тапа по полю.
     input.current?.focus()
