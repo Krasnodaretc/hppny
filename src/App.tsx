@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Backdrop } from './components/Backdrop'
 import { Garland } from './components/Garland'
 import { Grain } from './components/Grain'
@@ -7,6 +7,8 @@ import { ScreenSwitch } from './components/ScreenSwitch'
 import { Weather } from './components/Weather'
 import { quiz } from './content/quiz'
 import { burst } from './lib/confetti'
+import type { ParallaxController } from './lib/parallax'
+import { startParallax } from './lib/parallax'
 import type { Progress } from './lib/progress'
 import { useProgress } from './lib/progress'
 import { FinaleScreen } from './screens/FinaleScreen'
@@ -26,6 +28,8 @@ function stageOf(progress: Progress): Stage {
 export function App() {
   const { progress, unlock, advance, reset } = useProgress(QUESTION_COUNT)
   const resetChecked = useRef(false)
+  const stageRef = useRef<HTMLElement>(null)
+  const parallax = useRef<ParallaxController | null>(null)
 
   // ?reset в адресе — чтобы прогнать квест заново перед вручением.
   // useLayoutEffect, а не useEffect: иначе на кадр мелькнёт старый прогресс.
@@ -39,6 +43,24 @@ export function App() {
     window.history.replaceState({}, '', window.location.pathname)
   }, [reset])
 
+  useEffect(() => {
+    const root = stageRef.current
+    if (root === null) return
+    const controller = startParallax(root)
+    parallax.current = controller
+    return () => {
+      controller.stop()
+      parallax.current = null
+    }
+  }, [])
+
+  function handleUnlock() {
+    // Доступ к наклону на iOS спрашивают только по жесту пользователя.
+    // Этот обработчик вызван из submit формы, значит жест ещё «горячий».
+    void parallax.current?.requestTilt()
+    unlock()
+  }
+
   const stage = stageOf(progress)
   const question = quiz.questions[progress.questionIndex]
 
@@ -49,7 +71,7 @@ export function App() {
   }
 
   return (
-    <main className="app">
+    <main className="app" ref={stageRef}>
       <Backdrop />
       <Scene />
       <Weather />
@@ -62,7 +84,7 @@ export function App() {
             hints={quiz.codeWordHints}
             wrong={quiz.codeWordWrong}
             giveUpAfter={quiz.codeWordGiveUpAfter}
-            onUnlock={unlock}
+            onUnlock={handleUnlock}
           />
         )}
         {stage === 'quiz' && question !== undefined && (

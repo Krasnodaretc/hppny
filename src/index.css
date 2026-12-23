@@ -173,6 +173,49 @@ body {
 
 
 
+
+/* ─── Глубина: слои едут за наклоном телефона и за курсором ────────── */
+
+/*
+ * --px и --py ставит src/lib/parallax.ts, по одной переменной на обе оси.
+ * Чем ближе слой к зрителю, тем сильнее он смещается — как в настоящей
+ * комнате, если заглянуть в неё сбоку. Только transform: раскладка при
+ * этом не пересчитывается ни разу.
+ */
+.app {
+  --px: 0;
+  --py: 0;
+}
+
+.backdrop,
+.scene__floor,
+.scene__fireplace,
+.scene__tree,
+.garland {
+  will-change: transform;
+}
+
+.backdrop {
+  transform: translate3d(calc(var(--px) * -4px), calc(var(--py) * -3px), 0);
+}
+
+.scene__floor {
+  transform: translate3d(calc(var(--px) * -8px), calc(var(--py) * -5px), 0);
+}
+
+.scene__fireplace {
+  transform: translate3d(calc(var(--px) * -13px), calc(var(--py) * -8px), 0);
+}
+
+.scene__tree {
+  transform: translate3d(calc(var(--px) * -17px), calc(var(--py) * -11px), 0);
+}
+
+/* Гирлянда висит ближе всех — и ходит заметнее всех. */
+.garland {
+  transform: translate3d(calc(var(--px) * -22px), calc(var(--py) * -12px), 0);
+}
+
 /* ─── Зерно поверх всего ───────────────────────────────────────────── */
 
 /*
