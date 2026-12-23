@@ -71,7 +71,9 @@ describe('App', () => {
   it('после верного кодового слова показывает первый вопрос', () => {
     render(<App />)
     enterCodeWord()
-    expect(screen.getByText(quiz.questions[0].title)).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: quiz.questions[0].title }),
+    ).toBeInTheDocument()
   })
 
   it('проходит весь квест от входа до подарка', () => {
@@ -79,11 +81,13 @@ describe('App', () => {
     enterCodeWord()
 
     for (const question of quiz.questions) {
-      expect(screen.getByText(question.title)).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: question.title })).toBeInTheDocument()
       answerCorrectly(question)
     }
 
-    expect(screen.getByText(quiz.finale.title)).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: quiz.finale.title }),
+    ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: quiz.finale.button }))
     expect(screen.getByText(quiz.finale.reveal.title)).toBeInTheDocument()
   })
@@ -91,7 +95,9 @@ describe('App', () => {
   it('поднимает сохранённый прогресс после перемонтирования', () => {
     writeProgress({ unlocked: true, questionIndex: 2 })
     render(<App />)
-    expect(screen.getByText(quiz.questions[2].title)).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: quiz.questions[2].title }),
+    ).toBeInTheDocument()
   })
 
   it('с битым прогрессом за пределами списка показывает финал, а не пустоту', () => {
@@ -100,7 +106,9 @@ describe('App', () => {
       JSON.stringify({ unlocked: true, questionIndex: 99 }),
     )
     render(<App />)
-    expect(screen.getByText(quiz.finale.title)).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: quiz.finale.title }),
+    ).toBeInTheDocument()
   })
 
   it('убирает ?reset из адреса, чтобы рефреш не стирал прогресс', () => {

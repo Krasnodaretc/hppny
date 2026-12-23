@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { isBlank, matchesCodeWord } from '../lib/answers'
 import { pickDifferent } from '../lib/pick'
 import { shake } from '../lib/shake'
+import { Reveal } from '../components/Reveal'
 
 export type GateScreenProps = {
   /** Принимаемые кодовые слова. Пробелы внутри не важны. */
@@ -53,7 +54,7 @@ export function GateScreen({
 
   return (
     <section className="card gate" ref={card}>
-      <h1 className="gate__title">С Новым годом</h1>
+      <Reveal as="h1" className="gate__title" text="С Новым годом" delay={0.75} step={0.1} />
       <p className="gate__lead">Скажи кодовое слово, и я тебя пущу.</p>
 
       <form className="gate__form" onSubmit={handleSubmit}>

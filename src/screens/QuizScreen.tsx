@@ -4,6 +4,7 @@ import type { Question } from '../content/quiz'
 import { isBlank, isChoiceCorrect, matchesInput } from '../lib/answers'
 import { pickDifferent } from '../lib/pick'
 import { shake } from '../lib/shake'
+import { Reveal } from '../components/Reveal'
 
 /** Сколько держим поздравление на экране, прежде чем уйти к следующему вопросу. */
 export const SUCCESS_PAUSE_MS = 1300
@@ -104,7 +105,7 @@ export function QuizScreen({
         ))}
       </div>
 
-      <h2 className="quiz__title">{question.title}</h2>
+      <Reveal as="h2" className="quiz__title" text={question.title} delay={0.12} />
       {question.hint !== undefined && <p className="quiz__hint">{question.hint}</p>}
 
       {question.type === 'input' ? (

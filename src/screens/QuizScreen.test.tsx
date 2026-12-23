@@ -106,7 +106,9 @@ function choose(label: string) {
 describe('QuizScreen — вопрос со свободным вводом', () => {
   it('показывает вопрос и подсказку', () => {
     setup(inputQuestion)
-    expect(screen.getByText(inputQuestion.title)).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: inputQuestion.title }),
+    ).toBeInTheDocument()
     expect(screen.getByText('считаем всё')).toBeInTheDocument()
   })
 

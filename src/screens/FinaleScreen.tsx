@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Finale } from '../content/quiz'
 import { burst } from '../lib/confetti'
+import { Reveal } from '../components/Reveal'
 
 export type FinaleScreenProps = {
   finale: Finale
@@ -20,7 +21,7 @@ export function FinaleScreen({ finale }: FinaleScreenProps) {
 
   return (
     <section className="card finale">
-      <h2 className="finale__title">{finale.title}</h2>
+      <Reveal as="h2" className="finale__title" text={finale.title} delay={0.15} step={0.09} />
       <p className="finale__text">{finale.text}</p>
 
       {revealed ? (
