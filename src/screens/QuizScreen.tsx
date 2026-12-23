@@ -4,6 +4,7 @@ import type { Question } from '../content/quiz'
 import { isBlank, isChoiceCorrect, matchesInput } from '../lib/answers'
 import { pickDifferent } from '../lib/pick'
 import { shake } from '../lib/shake'
+import { Reveal } from '../components/Reveal'
 
 /** Сколько держим поздравление на экране, прежде чем уйти к следующему вопросу. */
 export const SUCCESS_PAUSE_MS = 1300
@@ -14,6 +15,8 @@ export type QuizScreenProps = {
   index: number
   total: number
   onSolved: () => void
+  /** Промах: комната на него отзывается. */
+  onWrong?: () => void
 }
 
 type Message = {
@@ -26,6 +29,7 @@ export function QuizScreen({
   index,
   total,
   onSolved,
+  onWrong,
 }: QuizScreenProps) {
   const [value, setValue] = useState('')
   const [message, setMessage] = useState<Message | null>(null)
@@ -61,6 +65,7 @@ export function QuizScreen({
     setAttempts(attempts + 1)
     setValue('')
     shake(card.current)
+    onWrong?.()
     // Синхронно: на iOS иначе уедет клавиатура.
     input.current?.focus()
   }
@@ -104,7 +109,7 @@ export function QuizScreen({
         ))}
       </div>
 
-      <h2 className="quiz__title">{question.title}</h2>
+      <Reveal as="h2" className="quiz__title" text={question.title} delay={0.12} />
       {question.hint !== undefined && <p className="quiz__hint">{question.hint}</p>}
 
       {question.type === 'input' ? (

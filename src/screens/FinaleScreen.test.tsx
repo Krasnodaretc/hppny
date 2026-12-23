@@ -25,7 +25,7 @@ beforeEach(() => {
 describe('FinaleScreen', () => {
   it('показывает заголовок, текст и кнопку', () => {
     render(<FinaleScreen finale={finale} />)
-    expect(screen.getByText(finale.title)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: finale.title })).toBeInTheDocument()
     expect(screen.getByText(finale.text)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: finale.button })).toBeInTheDocument()
   })

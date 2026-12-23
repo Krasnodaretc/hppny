@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { isBlank, matchesCodeWord } from '../lib/answers'
 import { pickDifferent } from '../lib/pick'
 import { shake } from '../lib/shake'
+import { Reveal } from '../components/Reveal'
 
 export type GateScreenProps = {
   /** Принимаемые кодовые слова. Пробелы внутри не важны. */
@@ -13,6 +14,8 @@ export type GateScreenProps = {
   /** После стольких промахов пропускаем любой непустой ввод. */
   giveUpAfter: number
   onUnlock: () => void
+  /** Промах: комната на него отзывается. */
+  onWrong?: () => void
 }
 
 export function GateScreen({
@@ -21,6 +24,7 @@ export function GateScreen({
   wrong,
   giveUpAfter,
   onUnlock,
+  onWrong,
 }: GateScreenProps) {
   const [value, setValue] = useState('')
   const [misses, setMisses] = useState(0)
@@ -46,6 +50,7 @@ export function GateScreen({
     setMessage(pickDifferent(wrong, message))
     setValue('')
     shake(card.current)
+    onWrong?.()
     // Синхронно, иначе на iOS клавиатура уедет и каждая попытка будет
     // стоить лишнего тапа по полю.
     input.current?.focus()
@@ -53,7 +58,7 @@ export function GateScreen({
 
   return (
     <section className="card gate" ref={card}>
-      <h1 className="gate__title">С Новым годом</h1>
+      <Reveal as="h1" className="gate__title" text="С Новым годом" delay={0.75} step={0.1} />
       <p className="gate__lead">Скажи кодовое слово, и я тебя пущу.</p>
 
       <form className="gate__form" onSubmit={handleSubmit}>
