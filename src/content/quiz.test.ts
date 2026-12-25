@@ -10,8 +10,12 @@ const choiceQuestions = quiz.questions.filter(
 )
 
 describe('quiz.json', () => {
-  it('содержит ровно шесть вопросов', () => {
-    expect(quiz.questions).toHaveLength(6)
+  it('содержит столько вопросов, чтобы квест оставался квестом', () => {
+    // Точного числа здесь нет нарочно: Егор правит состав вопросов, и тест
+    // не должен падать из-за этого. Ловим только вырождение — пустой список
+    // или список, который уже не пройти за один присест.
+    expect(quiz.questions.length).toBeGreaterThanOrEqual(4)
+    expect(quiz.questions.length).toBeLessThanOrEqual(9)
   })
 
   it('у каждого вопроса тип из числа известных', () => {
