@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Question } from '../content/quiz'
+import type { ChoiceOption, Question } from '../content/quiz'
 import { isBlank, isChoiceCorrect, matchesInput } from '../lib/answers'
 import { pickDifferent } from '../lib/pick'
 import { shake } from '../lib/shake'
+import { Photo } from '../components/Photo'
+import { preloadPhotos } from '../lib/photos'
 import { Reveal } from '../components/Reveal'
 
 /** Сколько держим поздравление на экране, прежде чем уйти к следующему вопросу. */
 export const SUCCESS_PAUSE_MS = 1300
+
+/** С фотографией пауза длиннее: на неё надо успеть посмотреть. */
+export const SUCCESS_PHOTO_PAUSE_MS = 3000
 
 export type QuizScreenProps = {
   question: Question
@@ -33,6 +38,7 @@ export function QuizScreen({
 }: QuizScreenProps) {
   const [value, setValue] = useState('')
   const [message, setMessage] = useState<Message | null>(null)
+  const [photo, setPhoto] = useState<string | null>(null)
   const [locked, setLocked] = useState(false)
   const [attempts, setAttempts] = useState(0)
   const lastWrong = useRef<string | null>(null)
@@ -42,6 +48,15 @@ export function QuizScreen({
   const card = useRef<HTMLElement>(null)
   const input = useRef<HTMLInputElement>(null)
 
+  // Фото ответа тянем заранее: иначе награда доезжает на глазах, уже после
+  // того, как по ней скользнули взглядом.
+  useEffect(() => {
+    preloadPhotos([
+      question.photo,
+      ...(question.type === 'choice' ? question.options.map((o) => o.photo) : []),
+    ])
+  }, [question])
+
   useEffect(
     () => () => {
       if (timer.current !== null) clearTimeout(timer.current)
@@ -49,12 +64,17 @@ export function QuizScreen({
     [],
   )
 
-  function succeed(text: string) {
+  function succeed(text: string, photoName?: string) {
     if (solved.current) return
     solved.current = true
     setLocked(true)
     setMessage({ kind: 'success', text })
-    timer.current = window.setTimeout(onSolved, SUCCESS_PAUSE_MS)
+    const shown = photoName ?? question.photo
+    if (shown !== undefined) setPhoto(shown)
+    timer.current = window.setTimeout(
+      onSolved,
+      shown === undefined ? SUCCESS_PAUSE_MS : SUCCESS_PHOTO_PAUSE_MS,
+    )
   }
 
   function fail(text: string | null) {
@@ -83,21 +103,21 @@ export function QuizScreen({
     fail(pickDifferent(question.wrong ?? [], lastWrong.current))
   }
 
-  function handleChoice(optionId: string) {
+  function handleChoice(option: ChoiceOption) {
     if (locked || question.type !== 'choice') return
 
-    if (question.acceptAny === true || isChoiceCorrect(optionId, question.correct)) {
-      succeed(question.successByOption?.[optionId] ?? question.success)
+    if (question.acceptAny === true || isChoiceCorrect(option.id, question.correct)) {
+      succeed(question.successByOption?.[option.id] ?? question.success, option.photo)
       return
     }
     fail(
-      question.wrongByOption?.[optionId] ??
+      question.wrongByOption?.[option.id] ??
         pickDifferent(question.wrong ?? [], lastWrong.current),
     )
   }
 
   return (
-    <section className="card quiz" ref={card}>
+    <section className="card quiz" ref={card} data-rewarded={photo !== null}>
       <div className="progress" data-testid="progress" aria-hidden="true">
         {Array.from({ length: total }, (_, dot) => (
           <span
@@ -138,7 +158,7 @@ export function QuizScreen({
               className="button button--option"
               type="button"
               disabled={locked}
-              onClick={() => handleChoice(option.id)}
+              onClick={() => handleChoice(option)}
             >
               {option.label}
             </button>
@@ -158,6 +178,8 @@ export function QuizScreen({
           {message.text}
         </p>
       )}
+
+      {photo !== null && <Photo name={photo} className="photo--reward" />}
     </section>
   )
 }

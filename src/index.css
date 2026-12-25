@@ -1127,6 +1127,275 @@ body {
 
 /* ─── Меньше движения ──────────────────────────────────────────────── */
 
+
+/* ─── Фотографии ───────────────────────────────────────────────────── */
+
+/*
+ * Полароид: белое поле, широкий низ под подпись, лёгкий наклон. Кадр
+ * внутри всегда одного соотношения, портретный он или альбомный, —
+ * иначе карточка прыгала бы на каждом ответе.
+ */
+.photo {
+  align-self: center;
+  width: min(64%, 236px);
+  margin: 2px 0 0;
+  padding: 9px 9px 14px;
+  border-radius: 4px;
+  background: linear-gradient(170deg, #fbf8f1, #ece5d6);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/*
+ * Рамка берёт высоту от самого кадра: среди снимков есть и портретные,
+ * и альбомные, а жёсткое соотношение срезало бы половине из них лица.
+ */
+.photo__frame {
+  display: block;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #171032;
+  line-height: 0;
+}
+
+.photo__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 38vh;
+  object-fit: cover;
+}
+
+.photo__caption {
+  margin-top: 9px;
+  color: #4a4158;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Награда за верный ответ: падает сверху, как брошенный на стол снимок. */
+.photo--reward {
+  width: min(56%, 190px);
+  transform: rotate(-2.4deg);
+  animation: photo-drop-left 0.6s cubic-bezier(0.2, 1.1, 0.4, 1) both;
+}
+
+.photo--winner {
+  width: min(60%, 214px);
+  transform: rotate(2.2deg);
+  animation: photo-drop-right 0.75s cubic-bezier(0.2, 1.1, 0.4, 1) 0.35s both;
+}
+
+@keyframes photo-drop-left {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) rotate(7deg) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-2.4deg) scale(1);
+  }
+}
+
+@keyframes photo-drop-right {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -22px, 0) rotate(-8deg) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(2.2deg) scale(1);
+  }
+}
+
+/* ─── Фотографии на стенах комнаты ─────────────────────────────────── */
+
+.photo-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.photo-wall__pin {
+  position: absolute;
+  width: clamp(88px, 21vw, 158px);
+  padding: 5px 5px 13px;
+  border-radius: 3px;
+  background: rgba(249, 245, 236, 0.86);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  filter: saturate(0.72) brightness(0.66);
+  will-change: transform;
+  /* Та же механика, что у ёлки и гирлянды: своя глубина на каждый угол. */
+  transform: translate3d(
+      calc(var(--px) * var(--depth) * -1px),
+      calc(var(--py) * var(--depth) * -0.55px),
+      0
+    )
+    rotate(var(--tilt));
+  animation: wall-fade 1.4s ease-out var(--pin-delay, 1s) forwards;
+}
+
+.photo-wall__pin img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.photo-wall__pin[data-slot='0'] {
+  top: 6%;
+  left: -3%;
+  --tilt: -7deg;
+  --depth: 11;
+  --pin-delay: 1s;
+}
+
+.photo-wall__pin[data-slot='1'] {
+  top: 3%;
+  right: -4%;
+  --tilt: 6deg;
+  --depth: 15;
+  --pin-delay: 1.2s;
+}
+
+.photo-wall__pin[data-slot='2'] {
+  bottom: 8%;
+  left: -5%;
+  --tilt: 5deg;
+  --depth: 19;
+  --pin-delay: 1.4s;
+}
+
+.photo-wall__pin[data-slot='3'] {
+  bottom: 5%;
+  right: -3%;
+  --tilt: -5deg;
+  --depth: 13;
+  --pin-delay: 1.6s;
+}
+
+@keyframes wall-fade {
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* ─── Разминка перед первым вопросом ───────────────────────────────── */
+
+.brief {
+  align-items: center;
+  text-align: center;
+}
+
+.brief__stack {
+  position: relative;
+  width: 100%;
+  height: clamp(124px, 24vh, 176px);
+}
+
+.brief__card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(84px, 23vw, 112px);
+  padding: 6px 6px 15px;
+  border-radius: 3px;
+  background: #faf6ee;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
+  animation: fan-out 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--fan-delay, 0.5s) both;
+}
+
+.brief__card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.brief__card[data-slot='0'] {
+  --dx: -92px;
+  --tilt: -13deg;
+  --fan-delay: 0.5s;
+}
+
+.brief__card[data-slot='1'] {
+  --dx: -31px;
+  --tilt: -5deg;
+  --fan-delay: 0.62s;
+}
+
+.brief__card[data-slot='2'] {
+  --dx: 31px;
+  --tilt: 5deg;
+  --fan-delay: 0.74s;
+}
+
+.brief__card[data-slot='3'] {
+  --dx: 92px;
+  --tilt: 13deg;
+  --fan-delay: 0.86s;
+}
+
+/* Карточки выезжают из одной стопки в центре и расходятся веером. */
+@keyframes fan-out {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 26px, 0) rotate(0deg) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(calc(-50% + var(--dx)), 0, 0) rotate(var(--tilt)) scale(1);
+  }
+}
+
+.brief__title {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(27px, 7.4vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.brief__lines {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brief__line {
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.45;
+  animation: brief-line 0.55s ease-out both;
+}
+
+@keyframes brief-line {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 9px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.brief__button {
+  margin-top: 4px;
+  animation: card-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.35s backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .garland__bulb,
   .button--gift,
@@ -1157,5 +1426,43 @@ body {
   .button:hover:not(:disabled),
   .button:active:not(:disabled) {
     transform: none;
+  }
+}
+
+
+/*
+ * Раскрытый финал обязан помещаться в экран целиком: листать страницу в
+ * момент, когда подарок уже в руках, — последнее, чем стоит заниматься.
+ * Поэтому фото победы ужимается, освобождая место последней надписи.
+ */
+.photo--winner {
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.finale[data-revealed='true'] {
+  gap: 13px;
+}
+
+.finale[data-revealed='true'] .photo--winner {
+  width: min(40%, 140px);
+}
+
+/* Фотографии при выключенной анимации: приезжают сразу и остаются на месте. */
+@media (prefers-reduced-motion: reduce) {
+  .photo--reward,
+  .photo--winner,
+  .brief__card,
+  .brief__line,
+  .brief__button {
+    animation: none;
+  }
+
+  .photo-wall__pin {
+    opacity: 0.4;
+    animation: none;
+  }
+
+  .brief__card {
+    transform: translate3d(calc(-50% + var(--dx)), 0, 0) rotate(var(--tilt));
   }
 }

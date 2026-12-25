@@ -59,7 +59,7 @@ export function GateScreen({
   return (
     <section className="card gate" ref={card}>
       <Reveal as="h1" className="gate__title" text="С Новым годом" delay={0.75} step={0.1} />
-      <p className="gate__lead">Скажи кодовое слово, и я тебя пущу.</p>
+      <p className="gate__lead">Скажи отгадку, и я тебя пущу.</p>
 
       <form className="gate__form" onSubmit={handleSubmit}>
         <input

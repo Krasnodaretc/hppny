@@ -5,7 +5,7 @@ import { App } from './App'
 import type { Question } from './content/quiz'
 import { quiz } from './content/quiz'
 import { PROGRESS_KEY, writeProgress } from './lib/progress'
-import { SUCCESS_PAUSE_MS } from './screens/QuizScreen'
+import { SUCCESS_PHOTO_PAUSE_MS } from './screens/QuizScreen'
 
 vi.mock('./lib/confetti', () => ({ burst: vi.fn() }))
 // Переход между экранами держится на requestAnimationFrame, который фейковые
@@ -33,6 +33,11 @@ function enterCodeWord(value = quiz.codeWord) {
   fireEvent.click(screen.getByRole('button', { name: 'Войти' }))
 }
 
+/** Проходит разминку, которая стоит между кодовым словом и первым вопросом. */
+function skipBrief() {
+  fireEvent.click(screen.getByRole('button', { name: quiz.brief.button }))
+}
+
 /** Отвечает верно на вопрос, каким бы он ни стал после правок контента. */
 function answerCorrectly(question: Question) {
   if (question.type === 'input') {
@@ -52,7 +57,8 @@ function answerCorrectly(question: Question) {
     fireEvent.click(screen.getByRole('button', { name: option.label }))
   }
   act(() => {
-    vi.advanceTimersByTime(SUCCESS_PAUSE_MS)
+    // Самая долгая пауза из возможных: с фотографией ответ держится дольше.
+    vi.advanceTimersByTime(SUCCESS_PHOTO_PAUSE_MS)
   })
 }
 
@@ -68,9 +74,14 @@ describe('App', () => {
     expect(screen.getByLabelText('Кодовое слово')).toBeInTheDocument()
   })
 
-  it('после верного кодового слова показывает первый вопрос', () => {
+  it('после верного кодового слова показывает разминку, а за ней первый вопрос', () => {
     render(<App />)
     enterCodeWord()
+    expect(
+      screen.getByRole('heading', { name: quiz.brief.title }),
+    ).toBeInTheDocument()
+
+    skipBrief()
     expect(
       screen.getByRole('heading', { name: quiz.questions[0].title }),
     ).toBeInTheDocument()
@@ -79,6 +90,7 @@ describe('App', () => {
   it('проходит весь квест от входа до подарка', () => {
     render(<App />)
     enterCodeWord()
+    skipBrief()
 
     for (const question of quiz.questions) {
       expect(screen.getByRole('heading', { name: question.title })).toBeInTheDocument()

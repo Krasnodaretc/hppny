@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Finale } from '../content/quiz'
 import { burst } from '../lib/confetti'
 import { GiftBox } from '../components/GiftBox'
+import { Photo } from '../components/Photo'
 import { Reveal } from '../components/Reveal'
 
 export type FinaleScreenProps = {
@@ -21,8 +22,18 @@ export function FinaleScreen({ finale }: FinaleScreenProps) {
   }
 
   return (
-    <section className="card finale">
+    <section className="card finale" data-revealed={revealed}>
       <Reveal as="h2" className="finale__title" text={finale.title} delay={0.15} step={0.09} />
+
+      {finale.photo !== undefined && (
+        <Photo
+          name={finale.photo}
+          className="photo--winner"
+          alt="Вика в водопаде, руки вверх"
+          caption={finale.photoCaption}
+        />
+      )}
+
       <p className="finale__text">{finale.text}</p>
 
       <GiftBox open={revealed} />

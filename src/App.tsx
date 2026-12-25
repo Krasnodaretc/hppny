@@ -4,6 +4,7 @@ import { Backdrop } from './components/Backdrop'
 import { Garland } from './components/Garland'
 import { Grain } from './components/Grain'
 import { Intro } from './components/Intro'
+import { PhotoWall } from './components/PhotoWall'
 import { Scene } from './components/Scene'
 import { ScreenSwitch } from './components/ScreenSwitch'
 import { Weather } from './components/Weather'
@@ -14,6 +15,7 @@ import { startParallax } from './lib/parallax'
 import { useReaction } from './lib/reaction'
 import type { Progress } from './lib/progress'
 import { useProgress } from './lib/progress'
+import { BriefScreen } from './screens/BriefScreen'
 import { FinaleScreen } from './screens/FinaleScreen'
 import { GateScreen } from './screens/GateScreen'
 import { QuizScreen } from './screens/QuizScreen'
@@ -41,10 +43,13 @@ function moodFor(index: number) {
   return MOODS[Math.min(index, MOODS.length - 1)] ?? MOODS[0]
 }
 
-type Stage = 'gate' | 'quiz' | 'finale'
+type Stage = 'gate' | 'brief' | 'quiz' | 'finale'
 
-function stageOf(progress: Progress): Stage {
+function stageOf(progress: Progress, briefed: boolean): Stage {
   if (!progress.unlocked) return 'gate'
+  // Разминка — только на входе в квест. Кто уже отвечал, после рефреша
+  // возвращается сразу к вопросу, а не читает правила заново.
+  if (!briefed && progress.questionIndex === 0) return 'brief'
   if (progress.questionIndex < QUESTION_COUNT) return 'quiz'
   return 'finale'
 }
@@ -57,6 +62,7 @@ export function App() {
   // ленивой инициализацией, а не ref: значение берётся один раз, но читать
   // его во время рендера при этом законно.
   const [showIntro] = useState(() => !progress.unlocked)
+  const [briefed, setBriefed] = useState(false)
   const { reaction, fire } = useReaction(REACTION_MS)
   const parallax = useRef<ParallaxController | null>(null)
 
@@ -94,7 +100,7 @@ export function App() {
     return () => window.removeEventListener('pointerdown', askOnce)
   }, [])
 
-  const stage = stageOf(progress)
+  const stage = stageOf(progress, briefed)
   const question = quiz.questions[progress.questionIndex]
 
   function handleSolved() {
@@ -130,6 +136,7 @@ export function App() {
     >
       <Backdrop />
       <Scene />
+      <PhotoWall photos={quiz.wallPhotos} />
       <Weather />
       <Garland />
       <Grain />
@@ -144,6 +151,9 @@ export function App() {
             onUnlock={unlock}
             onWrong={handleWrong}
           />
+        )}
+        {stage === 'brief' && (
+          <BriefScreen brief={quiz.brief} onStart={() => setBriefed(true)} />
         )}
         {stage === 'quiz' && question !== undefined && (
           // key — чтобы каждый вопрос приходил с чистым состоянием, не полагаясь
